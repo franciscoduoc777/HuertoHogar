@@ -1,9 +1,10 @@
 package com.example.login002v.data.model
 
-data class Credential(val username:String, val password:String){
-    // objeto que permite accedr a la instancia de la clase
-    companion object{
-        val Admin =Credential(username="admin", password="123")
+data class Credential(
+    val username: String,
+    val password: String
+) {
+    companion object {
+        val Admin = Credential(username = "huerto", password = "hogar123")
     }
-
 }

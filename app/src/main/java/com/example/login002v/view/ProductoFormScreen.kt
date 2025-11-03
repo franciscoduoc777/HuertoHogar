@@ -1,33 +1,19 @@
+// Ruta: view/ProductoFormScreen.kt
 package com.example.login002v.view
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.BottomAppBar
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,201 +21,207 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.login002v.R // Importante para R.drawable
 import com.example.login002v.data.model.Producto
 import com.example.login002v.viewmodel.ProductoViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-
 fun ProductoFormScreen(
     navController: NavController,
-    nombre:String,
-    precio:String
-){// Inicio
+    nombre: String,
+    precio: String
+) {
+    var cantidad by remember { mutableStateOf(TextFieldValue("")) }
+    var direccion by remember { mutableStateOf(TextFieldValue("")) }
+    var conCajonMadera by remember { mutableStateOf(false) }
+    var descuentoDuoc by remember { mutableStateOf(false) }
 
-    var cantidad by remember{ mutableStateOf(TextFieldValue("")) }
-    var direccion by remember{ mutableStateOf(TextFieldValue("")) }
+    val viewModel: ProductoViewModel = viewModel()
+    val productos: List<Producto> by viewModel.productos.collectAsState()
 
-    var conPapas  by remember{ mutableStateOf(false) }
-    var agrandarBebida  by remember{ mutableStateOf(false) }
+    // --- LÓGICA DE FOTO CORREGIDA ---
+    val imagenId = when (nombre) {
+        // Frutas
+        "Manzanas Fuji" -> R.drawable.manzana
+        "Naranjas Valencia" -> R.drawable.naranja
+        "Plátanos Cavendish" -> R.drawable.platano
 
+        // Verduras
+        "Zanahorias Orgánicas" -> R.drawable.zanahoria
+        "Espinacas Frescas" -> R.drawable.espinaca
+        "Pimientos Tricolores" -> R.drawable.pimientos // <-- CORREGIDO
 
-    // coneccion a viewmodel
+        // Orgánicos
+        "Miel Orgánica" -> R.drawable.miel // <-- CORREGIDO
+        "Quinua Orgánica" -> R.drawable.quinoa
 
-    val viewModel: ProductoViewModel =viewModel()
+        // Lácteos
+        "Leche Entera" -> R.drawable.leche // <-- CORREGIDO
 
-    // Observar los datos en tiempo real
+        // Caso por defecto (Tu logo de Duoc)
+        else -> R.drawable.placeholder_huerto
+    }
 
-    val productos:List<Producto> by viewModel.productos.collectAsState()
-
-
-    Scaffold (
-        bottomBar = {
-            BottomAppBar {
-                // Contenido Barra superior
-            } // fin Bootom App
-        }// fin bottom
-
-    ) // fin Scaffold
-
-    {// inicio inner
-            innerPadding ->
-        Column(
-            modifier = Modifier
-                .padding(innerPadding)
-                .padding(16.dp)
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        )// fin Column
-        { // Inicio Contenido
-
-            Image(
-                painter= painterResource(id= android.R.drawable.ic_menu_gallery),
-                contentDescription = "Imagen Producto",
-                modifier=Modifier
-                    .height(150.dp)
-                    .fillMaxWidth()
-            )// fin Image
-
-            Spacer(modifier =Modifier.height(16.dp))
-
-            Text(text=nombre, style= MaterialTheme.typography.headlineSmall)
-            Text(text="Precio: $precio", style= MaterialTheme.typography.bodyLarge)
-
-            Spacer(modifier =Modifier.height(16.dp))
-
-
-            OutlinedTextField(
-                value=cantidad,
-                onValueChange = {cantidad = it},
-                //OutlinedTextField es un componente de entrada de texto
-                // se utiliza para permitir que el usuario ingrese un valor.
-
-                label ={Text("Cantidad")},
-                modifier = Modifier.fillMaxWidth()
-            ) // fin cantidad
-
-            OutlinedTextField(
-                value=direccion,
-                onValueChange = {direccion = it},
-                //OutlinedTextField es un componente de entrada de texto
-                // se utiliza para permitir que el usuario ingrese un valor.
-
-                label ={Text("Direccion")},
-                modifier = Modifier.fillMaxWidth()
-            ) // fin direccion
-
-            Row(verticalAlignment = Alignment.CenterVertically){
-                Checkbox(
-                    checked =conPapas,
-                    onCheckedChange = {conPapas = it}
-                )
-                Text("Agrandar Papas Fritas")
-            }// fin row 1
-
-            Row(verticalAlignment = Alignment.CenterVertically){
-                Checkbox(
-                    checked =agrandarBebida,
-                    onCheckedChange = {agrandarBebida = it}
-                )
-                Text("Agrandar Bebida")
-            }// fin row 2
-
-            Spacer(modifier =Modifier.height(16.dp))
-
-            Button(
-                onClick = {
-                val producto =Producto(
-                    nombre=nombre,
-                    precio =precio,
-                    cantidad = cantidad.text,
-                    direccion=direccion.text,
-                    conPapas=conPapas,
-                    agrandarBebida=agrandarBebida
-                )
-                // hace la magia
-                    viewModel.guardarProducto(producto)
-
-                    // limpiar datos
-                    cantidad = TextFieldValue("")
-                    direccion = TextFieldValue("")
-                    conPapas = false
-                    agrandarBebida =false
-
+    Scaffold(
+        // Barra de título con botón de volver
+        topBar = {
+            TopAppBar(
+                title = { Text(nombre) },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Volver")
+                    }
                 },
-                enabled=cantidad.text.isNotBlank() && direccion.text.isNotBlank()
-            ) // fin Button
-            { // inicio texto
-                Text("Confirmar Pedido")
-            }// fin texto
-
-
-            Spacer(modifier =Modifier.height(16.dp))
-
-// Mostrar los Productos guardados
-
-            Text("Pedidos realizados: ", style = MaterialTheme.typography.headlineSmall    )
-
-            if(productos.isNotEmpty()){
-
-                LazyColumn(modifier= Modifier.weight(1f)){
-
-                    items(productos){ producto ->
-                        Card(
-                            modifier= Modifier
-                                .fillMaxWidth()
-                                .padding(4.dp)
-                        )
-                        { //   Inicio del contenido
-
-                            Text(
-                                text="${producto.nombre} - ${producto.precio}",
-                                style = MaterialTheme.typography.bodyLarge
-                            ) // fin text 1
-
-                            Text(
-                                text="Cantidad: ${producto.cantidad}  ",
-                                style = MaterialTheme.typography.bodyMedium
-                            ) // fin text 2
-
-                            Text(
-                                text="Direccion: ${producto.direccion}  ",
-                                style = MaterialTheme.typography.bodyMedium
-                            ) // fin text 3
-
-                        }//   fin del contenido
-
-
-
-                    }// fin items
-                }// fin Lazy
-
-            }//fin if
-                else {
-                Text("No hay pedidos realizados",
-                    modifier= Modifier.weight(1f) ,
-                    style = MaterialTheme.typography.bodyMedium
-
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFF1B5E20),
+                    titleContentColor = Color.White,
+                    navigationIconContentColor = Color.White
                 )
+            )
+        }
+    ) { innerPadding ->
+        // Fondo verde
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0xFFE8F5E9))
+                .padding(innerPadding)
+        ) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                // Foto
+                item {
+                    Image(
+                        painter = painterResource(id = imagenId),
+                        contentDescription = nombre,
+                        modifier = Modifier
+                            .height(170.dp)
+                            .fillMaxWidth(),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+                item { Spacer(modifier = Modifier.height(16.dp)) }
 
+                // Nombre y Precio
+                item {
+                    Text(text = nombre, style = MaterialTheme.typography.headlineSmall)
+                    Text(text = "Precio: $$precio CLP", style = MaterialTheme.typography.bodyLarge)
+                }
+                item { Spacer(modifier = Modifier.height(16.dp)) }
 
+                // Formulario
+                item {
+                    OutlinedTextField(
+                        value = cantidad,
+                        onValueChange = { cantidad = it },
+                        label = { Text("Cantidad") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                item { Spacer(modifier = Modifier.height(8.dp)) }
+                item {
+                    OutlinedTextField(
+                        value = direccion,
+                        onValueChange = { direccion = it },
+                        label = { Text("Dirección") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                // Checkboxes
+                item {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Checkbox(checked = conCajonMadera, onCheckedChange = { conCajonMadera = it })
+                        Text("Incluir cajón de madera")
+                    }
+                }
+                item {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Checkbox(checked = descuentoDuoc, onCheckedChange = { descuentoDuoc = it })
+                        Text("Descuento Cliente Duoc")
+                    }
+                }
+                item { Spacer(modifier = Modifier.height(16.dp)) }
 
+                // Botón
+                item {
+                    Button(
+                        onClick = {
+                            val producto = Producto(
+                                nombre = nombre,
+                                precio = precio,
+                                cantidad = cantidad.text,
+                                direccion = direccion.text,
+                                conCajonMadera = conCajonMadera,
+                                descuentoDuoc = descuentoDuoc
+                            )
+                            viewModel.guardarProducto(producto)
+                            cantidad = TextFieldValue("")
+                            direccion = TextFieldValue("")
+                            conCajonMadera = false
+                            descuentoDuoc = false
+                        },
+                        enabled = cantidad.text.isNotBlank() && direccion.text.isNotBlank(),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Confirmar Pedido")
+                    }
                 }
 
-                } //Fin Contenido
+                // Lista de pedidos
+                item { Spacer(modifier = Modifier.height(16.dp)) }
+                item {
+                    Text("Pedidos realizados: ", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.fillMaxWidth())
+                }
 
-    } // fin inner
-
-}//fin
+                if (productos.isNotEmpty()) {
+                    items(productos) { producto ->
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(4.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Text(
+                                    text = "${producto.nombre} - $${producto.precio} CLP",
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                Text(
+                                    text = "Cantidad: ${producto.cantidad}",
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                Text(
+                                    text = "Direccion: ${producto.direccion}",
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    item {
+                        Text(
+                            "No hay pedidos realizados",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                    }
+                }
+            } // Fin LazyColumn
+        } // Fin Box
+    } // Fin Scaffold
+}
 
 
 @Preview(showBackground = true)
 @Composable
 fun PreviewProductoFormScreen() {
-    // Preview básico para testing
     ProductoFormScreen(
         navController = rememberNavController(),
-        nombre = "Producto Ejemplo",
-        precio = "$10.00"
+        nombre = "Pimientos Tricolores", // Probamos con uno de los nuevos
+        precio = "1500"
     )
 }

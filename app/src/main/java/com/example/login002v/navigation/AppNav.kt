@@ -1,68 +1,91 @@
+// Ruta: navigation/AppNav.kt
 package com.example.login002v.navigation
 
-import android.net.Uri
 import androidx.compose.runtime.Composable
-import androidx.navigation.NavController
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.login002v.ui.home.MuestraDatosScreen
+
+// Importa TODAS tus pantallas
+import com.example.login002v.ui.home.HomeScreen
 import com.example.login002v.ui.login.LoginScreen
-import com.example.login002v.view.DrawerMenu
-import com.example.login002v.view.ProductoFormScreen
+import com.example.login002v.view.* // Importa todas las pantallas de 'view'
 
 @Composable
+fun AppNav(navController: NavHostController) {
+    NavHost(navController = navController, startDestination = "LoginScreen") {
 
-
-fun AppNav(){
-
-    //reamos controlador
-    val navController = rememberNavController()
-
-    NavHost( navController= navController, startDestination = "login")
-    {
-        composable("login"){
-            LoginScreen(navController= navController)
-        }//fin composable
-
-        composable(
-            //route="muestraDatos/{username}",
-            route="DrawerMenu/{username}",
-            arguments = listOf(
-                navArgument("username"){
-                    type= NavType.StringType
-                }
-            )//fin List Of
-        )//fin composable 2
-
-        { // inicio
-            backStackEntry ->
-            val username = backStackEntry.arguments?.getString("username").orEmpty()
-           // MuestraDatosScreen(username=username,navController= navController )
-            DrawerMenu(username=username,navController= navController )
-
+        // 1. Login
+        composable("LoginScreen") {
+            LoginScreen(navController)
         }
 
-///  Ruta del Formulario:  ProductoFormScreen
-
+        // 2. Splash (Bienvenida)
         composable(
-            route="ProductoFormScreen/{nombre}/{precio}",
-            arguments = listOf(
-                navArgument("nombre"){ type= NavType.StringType },
-                navArgument("precio"){ type= NavType.StringType },
-            )//fin List Of
-        ) // fin composable 3
-
-        { // inicio
-                backStackEntry ->
-            val nombre = Uri.decode(backStackEntry.arguments?.getString("nombre") ?:"")
-            val precio = backStackEntry.arguments?.getString("precio") ?:""
-
-            ProductoFormScreen( navController= navController,  nombre=nombre,precio= precio )
+            route = "HomeScreen/{username}",
+            arguments = listOf(navArgument("username") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val username = backStackEntry.arguments?.getString("username") ?: "Usuario"
+            HomeScreen(navController = navController, username = username)
         }
 
-    }// Fin NavHost
+        // 3. Menú Principal (con Hamburguesa)
+        composable(
+            route = "MainMenuScreen/{username}",
+            arguments = listOf(navArgument("username") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val username = backStackEntry.arguments?.getString("username") ?: "Usuario"
+            MainMenuScreen(navController = navController, username = username)
+        }
 
-}//fin AppNav
+        // 4. Lista "Todos los Productos" (el antiguo DrawerMenu)
+        composable(
+            route = "DrawerMenu/{username}",
+            arguments = listOf(navArgument("username") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val username = backStackEntry.arguments?.getString("username") ?: "Usuario"
+            DrawerMenu(username = username, navController = navController)
+        }
+
+        // 5. Detalle de Producto
+        composable(
+            route = "ProductoFormScreen/{nombre}/{precio}",
+            arguments = listOf(
+                navArgument("nombre") { type = NavType.StringType },
+                navArgument("precio") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val nombre = backStackEntry.arguments?.getString("nombre") ?: ""
+            val precio = backStackEntry.arguments?.getString("precio") ?: ""
+            ProductoFormScreen(navController = navController, nombre = nombre, precio = precio)
+        }
+
+        // --- 6. NUEVAS RUTAS AÑADIDAS ---
+
+        // Lista de Productos por Categoría
+        composable(
+            route = "ProductListScreen/{categoryName}",
+            arguments = listOf(navArgument("categoryName") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val categoryName = backStackEntry.arguments?.getString("categoryName") ?: ""
+            ProductListScreen(navController = navController, categoryName = categoryName)
+        }
+
+        // "Nosotros"
+        composable(route = "AboutUsScreen") {
+            AboutUsScreen(navController = navController)
+        }
+
+        // "Blog"
+        composable(route = "BlogScreen") {
+            BlogScreen(navController = navController)
+        }
+
+        // "Contacto"
+        composable(route = "ContactScreen") {
+            ContactScreen(navController = navController)
+        }
+    }
+}

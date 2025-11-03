@@ -1,39 +1,31 @@
 package com.example.login002v.ui.login
-
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import com.example.login002v.data.repository.AuthRepository
 
-class LoginViewModel (
-    private val repo: AuthRepository= AuthRepository()
-): ViewModel(){
+class LoginViewModel : ViewModel() {
+
+    private val repository = AuthRepository()
 
     var uiState by mutableStateOf(LoginUiState())
+        private set
 
-    fun onUsernameChange(value:String){
-        uiState=uiState.copy(username=value, error=null)
+    fun onUsernameChange(newValue: String) {
+        uiState = uiState.copy(username = newValue)
     }
 
-    fun onPasswordChange(value:String){
-        uiState=uiState.copy(password=value, error=null)
-    }
-// Funciones de actualizacion que se llaman desde TextFiel de la Ui
-
-
-    fun submit(onSuccess:(String) -> Unit){
-        uiState =uiState.copy(isLoading=true, error=null)
-
-        val oK = repo.login(uiState.username.trim(), uiState.password)
-
-        uiState =uiState.copy(isLoading=false, error=null)
-
-        if(oK) onSuccess(uiState.username.trim())
-        else uiState =uiState.copy(error="Credenciales Invalidas")
-
+    fun onPasswordChange(newValue: String) {
+        uiState = uiState.copy(password = newValue)
     }
 
-
-
-}// fin viewmodel
+    fun onLoginClick() {
+        val success = repository.login(uiState.username, uiState.password)
+        uiState = if (success) {
+            uiState.copy(isLoggedIn = true, errorMessage = null)
+        } else {
+            uiState.copy(errorMessage = "Usuario o contraseña incorrectos")
+        }
+    }
+}
