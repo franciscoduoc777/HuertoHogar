@@ -10,7 +10,7 @@ import com.example.login002v.data.model.Producto
 @Database(
     entities = [Producto::class],
     version=1,
-    exportSchema = false // evite warning
+    exportSchema = false
 )
 
 abstract class ProductoDatabase: RoomDatabase(){

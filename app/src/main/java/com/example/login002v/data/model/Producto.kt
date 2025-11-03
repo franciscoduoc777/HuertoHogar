@@ -11,9 +11,6 @@ data class Producto(
     val precio: String,
     val cantidad: String,
     val direccion: String,
-
-    // --- ¡AQUÍ ESTÁ LA CORRECCIÓN! ---
-    // Estos nombres ahora deben coincidir con los que usas en ProductoFormScreen
     val conCajonMadera: Boolean,
     val descuentoDuoc: Boolean
 )

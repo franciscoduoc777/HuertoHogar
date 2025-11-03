@@ -20,8 +20,7 @@ fun HomeScreen(navController: NavController, username: String) {
     LaunchedEffect(key1 = true) {
         delay(1000L) // Espera 1 segundo
 
-        // --- ¡CAMBIO AQUÍ! ---
-        // Navega al nuevo MainMenuScreen
+        // Navega al MainMenuScreen
         navController.navigate("MainMenuScreen/$username") {
             // Elimina esta pantalla (HomeScreen) del historial.
             popUpTo("HomeScreen") { inclusive = true }

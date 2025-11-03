@@ -1,4 +1,3 @@
-// Ruta: data/model/ProductData.kt
 package com.example.login002v.data.model
 
 import com.example.login002v.R
@@ -8,10 +7,10 @@ data class ProductoItem(
     val drawableId: Int,
     val precioBase: Int,
     val stock: Int,
-    val categoria: String // Nueva propiedad
+    val categoria: String
 )
 
-// --- LISTA MAESTRA ACTUALIZADA ---
+// Lista de productos con listOF}
 val productList = listOf(
     // Frutas Frescas
     ProductoItem("Manzanas Fuji", R.drawable.manzana, 1200, 150, "Frutas Frescas"),

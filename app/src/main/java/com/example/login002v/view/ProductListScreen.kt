@@ -11,14 +11,17 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.login002v.data.model.productList
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProductListScreen(navController: NavController, categoryName: String) {
+fun ProductListScreen(
+    navController: NavController,
+    username: String,
+    categoryName: String
+) {
 
     // Filtra la lista de productos
     val filteredList = productList.filter { it.categoria == categoryName }
@@ -53,7 +56,12 @@ fun ProductListScreen(navController: NavController, categoryName: String) {
             ) {
                 items(filteredList) { producto ->
                     // Re-utilizamos el ProductoCard de MainMenuScreen
-                    ProductoCard(producto = producto, navController = navController, showStock = true)
+                    ProductoCard(
+                        producto = producto,
+                        navController = navController,
+                        username = username, // <-- Pasa el username
+                        showStock = true // <-- Pasa el showStock
+                    )
                 }
             }
         }
